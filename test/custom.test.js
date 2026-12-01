@@ -367,8 +367,10 @@ import { DEFAULT_DESK } from '../src/geometry/default-desk.js';
 import { printLayout } from '../src/geometry/orient.js';
 
 test('the starting desk is the author’s: the parts have the volumes of the 3MF it was taken from, and it fits on 2 beds', () => {
-    // Volumes (mm³) of the parts in the 3MF the author downloaded from their own desk
-    const want = { tray: 253471, dock: 183098, backrest: 73281, cup: 259781 };
+    // Volumes (mm³) of the parts in the 3MF the author downloaded from their own desk, but for the backrest's tongue (and the dock's slot
+    // for it), which now lies flush with the plate's back face (the file had 73281 for the backrest), and the dock, whose Gridfinity feet the author
+    // took off afterwards
+    const want = { tray: 253471, dock: 192433, backrest: 73665, cup: 259781 };
     build(() => {
         for (const m of DEFAULT_DESK.modules) {
             const built = buildModule(m.type, m.params);

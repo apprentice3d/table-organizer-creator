@@ -137,6 +137,22 @@ test('the dock: the backrest sits in its slot, lifts out along its slope, and a 
     });
 });
 
+test('the backrest prints flat with nothing hanging: its tongue lies on the bed, not above it', () => {
+    // The tongue once sat 0.6 mm back from the plate's back face, so printed flat it hung 0.6 mm above the bed and needed support
+    build(() => {
+        for (const type of ['dock', 'tablet']) {
+            const { extras } = buildModule(type, {});
+            const flat = extras[0].solid.rotate(extras[0].print);
+            const z0 = flat.boundingBox().min[2];
+            const footprint = (from, to) => flat.intersect(box(-500, -500, z0 + from, 500, 500, z0 + to)).volume() / (to - from);
+            // What touches the bed (the first 0.4 mm) is as wide as what stands just above it, the tongue included: the plate's bottom
+            // edge is cut on a slope, so a little more stands above, nowhere near the tongue's area
+            const tongue = (footprint(0.7, 1.1) - footprint(0, 0.4));
+            assert.ok(tongue < 60, `${type}: ${tongue.toFixed(0)} mm² of the backrest hangs above the bed`);
+        }
+    });
+});
+
 test('decorations: every style on every decorated module stays one valid solid, and leaves the holes usable', () => {
     build(() => {
         const svg = { polygons: [[[0, 0], [10, 0], [5, 9]], [[3, 2], [7, 2], [5, 5]]], box: [0, 0, 10, 9] };

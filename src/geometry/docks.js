@@ -65,7 +65,8 @@ export function dockContent(p, ctx) {
     }
 
     // The backrest: a plate with rounded top corners, cut flat at the base's top, and a tongue below it that goes into
-    // the slot. The tongue is narrower than the plate, and away from the corners' holes.
+    // the slot. The tongue is narrower than the plate, and away from the corners' holes. Its back face is the plate's back face:
+    // that is the face down on the print bed, and a tongue set back from it would hang 0.6 mm above the bed and need support.
     const restW = Math.min(p.restWidth, W - 4);
     const tongueW = Math.min(restW - 16, W - 2 * (SPEC.hole.inset + SPEC.hole.chamber + 4));
     const tongueL = 8;
@@ -76,13 +77,13 @@ export function dockContent(p, ctx) {
         const holes = backrestHoles(p, restW, relief);
         if (holes) above = above.subtract(place(holes));
     }
-    const tongue = boardBox(-tongueW / 2, -tongueL, 0.6, tongueW / 2, 1, t - 0.6, place);
+    const tongue = boardBox(-tongueW / 2, -tongueL, 0, tongueW / 2, 1, t - 0.6, place);
     let backrest = above.add(tongue);
     if (relief) backrest = backrest.add(place(onFace(relief, t, p.decoDepth)).intersect(box(-W, -D, H + 0.5, W, D, H + p.restHeight + 50)));
 
     // The slot: the tongue with clearance, open along the slope (so the backrest slides in), cut into the base
     const c = p.fit;
-    const slot = boardBox(-tongueW / 2 - c, -tongueL - c, 0.6 - c, tongueW / 2 + c, 40, t - 0.6 + c, place);
+    const slot = boardBox(-tongueW / 2 - c, -tongueL - c, -c, tongueW / 2 + c, 40, t - 0.6 + c, place);
     const cut = [slot];
     if (p.channel > 0) cut.push(box(off - p.channel / 2, -D / 2 - 1, H - p.channelDepth, off + p.channel / 2, frontAtBase - 1.5, H + 1));
 
