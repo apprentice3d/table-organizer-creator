@@ -1,0 +1,22 @@
+{
+  "name": "table-organizer-creator",
+  "version": "1.0.0",
+  "description": "A browser app that designs modular desk organizers (trays, pen cups, phone docks...) on a grid, joined by printed bridges and quarter-turn keepers, ready to 3D print",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "license": "MIT",
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "manifold-3d": "^3.5.5",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}
