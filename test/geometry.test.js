@@ -106,17 +106,21 @@ for (const [label, joining] of [['2, 3 and 4-hole bridges', 'combined'], ['2-hol
     });
 });
 
-test('the connector page: coupons, a 2-hole and a 4-hole bridge, a corner cap and keepers', () => {
+test('the connector page: coupons, a 2, 3 and 4-hole bridge, a corner cap and keepers', () => {
     const scene = connectorScene();
     assert.deepEqual(scene.parts.map((p) => [p.name, p.instances.length]), [
-        ['Fit coupon, left', 2], ['Fit coupon, right', 3], ['Fit coupon, back left', 1], ['Fit coupon, back right', 1],
-        ['Bridge, 2 holes', 1], ['Bridge, 4 holes', 1], ['Corner cap', 1], ['Keeper', 7],
+        ['Fit coupon, left', 3], ['Fit coupon, right', 4], ['Fit coupon, back left', 2], ['Fit coupon, back right', 1],
+        ['Bridge, 2 holes', 1], ['Bridge, 3 holes (L)', 1], ['Bridge, 4 holes', 1], ['Corner cap', 1], ['Keeper', 10],
     ]);
-    // The 4-hole bridge sits at the point the four coupons meet at: every keeper of the set is on one of its holes
-    const bridge4 = scene.parts.find((p) => p.key === 'bridge-4').instances[0];
-    const keepers = scene.parts.find((p) => p.key === 'keeper').instances.filter(([x]) => x > bridge4[0] - 30);
-    assert.equal(keepers.length, 4);
-    for (const [x, y] of keepers) near(Math.hypot(x - bridge4[0], y - bridge4[1]), HOLE_OFFSET * Math.SQRT2, 0.05);
+    const ids = scene.parts.flatMap((p) => p.ids);
+    assert.equal(new Set(ids).size, ids.length, 'every coupon has its own id');
+    // A bridge of 3 or 4 holes sits at the point its coupons meet at: the keepers around it are on its holes
+    for (const [key, holes] of [['bridge-3', 3], ['bridge-4', 4]]) {
+        const bridge = scene.parts.find((p) => p.key === key).instances[0];
+        const keepers = scene.parts.find((p) => p.key === 'keeper').instances.filter(([x, y]) => Math.hypot(x - bridge[0], y - bridge[1]) < 30);
+        assert.equal(keepers.length, holes, key);
+        for (const [x, y] of keepers) near(Math.hypot(x - bridge[0], y - bridge[1]), HOLE_OFFSET * Math.SQRT2, 0.05);
+    }
 });
 
 test('the dock: the backrest sits in its slot, lifts out along its slope, and a device fits in front of it', () => {

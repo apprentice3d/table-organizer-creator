@@ -108,7 +108,8 @@ export function moduleScene({ type, params, recessClearance }) {
 /**
  * The connector on its own: fit-test coupons (the touching corners of bases) with a bridge and keepers in place, locked. Print these
  * before the whole desk, to check the fit. Three sets: two bases side by side with a bridge across their seam; a corner with a cap;
- * four bases meeting at a point, with the 4-hole bridge (also what to print to replace a damaged one).
+ * four bases meeting at a point, with the 4-hole bridge, and three of them, with the 3-hole one (the L). These are also what to print
+ * to replace a damaged bridge.
  */
 export function connectorScene({ recessClearance = SPEC.bridge.recessClearance } = {}) {
     const P = SPEC.pitch;
@@ -125,7 +126,7 @@ export function connectorScene({ recessClearance = SPEC.bridge.recessClearance }
     const left = coupon(1), right = coupon(0); // the left base's front-right corner, the right base's front-left one
     const backLeft = coupon(1, 1), backRight = coupon(0, 1); // the back-right corner of a left base, the back-left one of a right base
     const at = { left: [-P / 2, 0, 0], right: [P / 2, 0, 0], cap: [2 * P, 0, 0] }; // a second right coupon, for the corner cap
-    const bridges = bridgePart(), square = bridgePart(4), keepers = keeperPart(), cap = capPart();
+    const bridges = bridgePart(), corner = bridgePart(3), square = bridgePart(4), keepers = keeperPart(), cap = capPart();
     const hole = (c, [x, y]) => ({ x: x + c.hole.x, y: y + c.hole.y, angle: c.hole.angle });
     const hl = hole(left, at.left), hr = hole(right, at.right);
     // The grid point the two holes belong to: on the seam, at the bases' front edge line
@@ -145,13 +146,26 @@ export function connectorScene({ recessClearance = SPEC.bridge.recessClearance }
         const h = hole(c, centre);
         keepers.instances.push([h.x, h.y, 0, keeperTurn(h)]);
     }
-    const parts = [
-        { key: 'coupon-1', name: 'Fit coupon, left', role: 'module', mesh: left.mesh, instances: [at.left, [point[0] - P / 2, point[1] + P / 2, 0]], ids: [1, 4], print: [0, 0, 0] },
-        { key: 'coupon-0', name: 'Fit coupon, right', role: 'module', mesh: right.mesh, instances: [at.right, at.cap, [point[0] + P / 2, point[1] + P / 2, 0]], ids: [2, 3, 5], print: [0, 0, 0] },
-        { key: 'coupon-1-1', name: 'Fit coupon, back left', role: 'module', mesh: backLeft.mesh, instances: [[point[0] - P / 2, point[1] - P / 2, 0]], ids: [6], print: [0, 0, 0] },
-        { key: 'coupon-0-1', name: 'Fit coupon, back right', role: 'module', mesh: backRight.mesh, instances: [[point[0] + P / 2, point[1] - P / 2, 0]], ids: [7], print: [0, 0, 0] },
-        bridges, square, cap, keepers,
+    // Three bases meeting at a point: the L has its holes at the upper left, upper right and lower left of the point (no base at the lower right)
+    const third = [6 * P, 0];
+    const three = [
+        [left, [third[0] - P / 2, third[1] + P / 2]], [right, [third[0] + P / 2, third[1] + P / 2]],
+        [backLeft, [third[0] - P / 2, third[1] - P / 2]],
     ];
+    corner.instances.push([...third, SPEC.base.height - SPEC.bridge.recess, 0]);
+    for (const [c, centre] of three) {
+        const h = hole(c, centre);
+        keepers.instances.push([h.x, h.y, 0, keeperTurn(h)]);
+    }
+    const placeOf = (c) => [...four, ...three].filter(([k]) => k === c).map(([, centre]) => [...centre, 0]); // where a coupon stands, in the two sets
+    const parts = [
+        { key: 'coupon-1', name: 'Fit coupon, left', role: 'module', mesh: left.mesh, instances: [at.left, ...placeOf(left)], ids: [], print: [0, 0, 0] },
+        { key: 'coupon-0', name: 'Fit coupon, right', role: 'module', mesh: right.mesh, instances: [at.right, at.cap, ...placeOf(right)], ids: [], print: [0, 0, 0] },
+        { key: 'coupon-1-1', name: 'Fit coupon, back left', role: 'module', mesh: backLeft.mesh, instances: placeOf(backLeft), ids: [], print: [0, 0, 0] },
+        { key: 'coupon-0-1', name: 'Fit coupon, back right', role: 'module', mesh: backRight.mesh, instances: placeOf(backRight), ids: [], print: [0, 0, 0] },
+        bridges, corner, square, cap, keepers,
+    ];
+    parts.forEach((part) => { if (part.role === 'module') part.ids = part.instances.map((_, k) => 1 + parts.slice(0, parts.indexOf(part)).reduce((n, q) => n + (q.role === 'module' ? q.instances.length : 0), 0) + k); });
     return { parts, info: { volume: parts.reduce((s, x) => s + x.mesh.volume * x.instances.length, 0) } };
 }
 

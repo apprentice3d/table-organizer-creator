@@ -23,7 +23,7 @@ export function mount(root) {
         To take it apart: turn the keepers back along the slots, and lift them out.<br><br>
         Where three or four modules meet at a point, the <b>Desk planner</b> uses one bridge for all of them: an <b>L with 3 holes</b>, or a <b>square with 4</b>. They go in the same corner holes, with the same keepers.</div>`;
     const fit = panel('Fit test');
-    fit.body.innerHTML = `<div class="message">Print the coupons, the 2-hole bridge, the corner cap and the keepers (the downloads here), and try them: the bridge across the two coupons, the cap on the third. The four coupons around the 4-hole bridge show how four modules meet at a point; print that bridge too if you have to replace one. The bridge should drop into its recess without forcing and not rock there: tune the <b>Bridge recess clearance</b> in the printer settings, the gear in the header (0.2 mm each side to start). A keeper should drop in freely, turn without forcing, and not pull out once turned. If it's too tight, clean the first layer's elephant's foot, or set your slicer's XY hole compensation.</div>`;
+    fit.body.innerHTML = `<div class="message">Print the coupons, the 2-hole bridge, the corner cap and the keepers (the downloads here), and try them: the bridge across the two coupons, the cap on the third. The coupons around the 3-hole and the 4-hole bridge show how three and four modules meet at a point; print those bridges too if you have to replace one. The bridge should drop into its recess without forcing and not rock there: tune the <b>Bridge recess clearance</b> in the printer settings, the gear in the header (0.2 mm each side to start). A keeper should drop in freely, turn without forcing, and not pull out once turned. If it's too tight, clean the first layer's elephant's foot, or set your slicer's XY hole compensation.</div>`;
     sidebar.append(how.element, fit.element);
     exportButtons(view, () => scene, () => 'Connector fit test', bed);
     const stopListening = onPrinterChange((p, key) => (key === 'recessClearance' ? update() : scene && view.show(scene)));
@@ -33,7 +33,7 @@ export function mount(root) {
         try {
             scene = await generate('connector', { recessClearance: printer.recessClearance });
             view.show(scene);
-            view.setFigures([['Parts', '7 coupons, 2 bridges (2 and 4 holes), 1 corner cap, 7 keepers'], ['Solid', grams(scene.info.volume)], ['Built in', `${scene.info.ms} ms`]]);
+            view.setFigures([['Parts', '10 coupons, 3 bridges (2, 3 and 4 holes), 1 corner cap, 10 keepers'], ['Solid', grams(scene.info.volume)], ['Built in', `${scene.info.ms} ms`]]);
         } catch (error) {
             view.setError(error.message);
         } finally {
