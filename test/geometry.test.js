@@ -110,7 +110,7 @@ test('the connector page: coupons, a 2, 3 and 4-hole bridge, a corner cap and ke
     const scene = connectorScene();
     assert.deepEqual(scene.parts.map((p) => [p.name, p.instances.length]), [
         ['Fit coupon, left', 3], ['Fit coupon, right', 4], ['Fit coupon, back left', 2], ['Fit coupon, back right', 1],
-        ['Bridge, 2 holes', 1], ['Bridge, 3 holes (L)', 1], ['Bridge, 4 holes', 1], ['Corner cap', 1], ['Keeper', 10],
+        ['Corner cap', 1], ['Bridge, 2 holes', 1], ['Bridge, 3 holes (L)', 1], ['Bridge, 4 holes', 1], ['Keeper', 10],
     ]);
     const ids = scene.parts.flatMap((p) => p.ids);
     assert.equal(new Set(ids).size, ids.length, 'every coupon has its own id');
