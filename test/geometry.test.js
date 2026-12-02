@@ -106,9 +106,17 @@ for (const [label, joining] of [['2, 3 and 4-hole bridges', 'combined'], ['2-hol
     });
 });
 
-test('the connector page: coupons, a bridge, a corner cap and keepers', () => {
+test('the connector page: coupons, a 2-hole and a 4-hole bridge, a corner cap and keepers', () => {
     const scene = connectorScene();
-    assert.deepEqual(scene.parts.map((p) => p.instances.length), [1, 2, 1, 1, 3]);
+    assert.deepEqual(scene.parts.map((p) => [p.name, p.instances.length]), [
+        ['Fit coupon, left', 2], ['Fit coupon, right', 3], ['Fit coupon, back left', 1], ['Fit coupon, back right', 1],
+        ['Bridge, 2 holes', 1], ['Bridge, 4 holes', 1], ['Corner cap', 1], ['Keeper', 7],
+    ]);
+    // The 4-hole bridge sits at the point the four coupons meet at: every keeper of the set is on one of its holes
+    const bridge4 = scene.parts.find((p) => p.key === 'bridge-4').instances[0];
+    const keepers = scene.parts.find((p) => p.key === 'keeper').instances.filter(([x]) => x > bridge4[0] - 30);
+    assert.equal(keepers.length, 4);
+    for (const [x, y] of keepers) near(Math.hypot(x - bridge4[0], y - bridge4[1]), HOLE_OFFSET * Math.SQRT2, 0.05);
 });
 
 test('the dock: the backrest sits in its slot, lifts out along its slope, and a device fits in front of it', () => {
